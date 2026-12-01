@@ -1,6 +1,6 @@
 /* ============================================================
    Ksyusha’s flashcard decks: flashcards.html and the teacher’s dashboard.
-   course 'own' = Own it! 2 (Starter + Units 1–9) · course 'early' = Speakout A2+ (Lesson 1).
+   course 'own' = Own it! 2 (Starter + Units 1–9) · course 'early' = Speakout A2+ (Lesson 1: animals, animal body parts).
    Card: w = English, t = Russian, e = example, p = word / phrase, l = level.
    To add a deck, copy one block and give it a new id. To add a word, copy one card line.
    ============================================================ */
@@ -798,7 +798,7 @@ window.DECKS = [
  {
   "id": "u3-feelings",
   "name": "Adjectives of feeling",
-  "lesson": "Unit 3 · SB p. 35 · Lesson 3",
+  "lesson": "Unit 3 · SB p. 35 · Lessons 2–4",
   "course": "own",
   "unit": 3,
   "level": "A2",
@@ -885,7 +885,7 @@ window.DECKS = [
  {
   "id": "u3-movement",
   "name": "Prepositions of movement",
-  "lesson": "Unit 3 · SB p. 38 · Lesson 3",
+  "lesson": "Unit 3 · SB p. 38 · Lessons 3–4",
   "course": "own",
   "unit": 3,
   "level": "A2",
@@ -979,7 +979,7 @@ window.DECKS = [
  {
   "id": "u3-phrases",
   "name": "Telling an anecdote",
-  "lesson": "Unit 3 · SB p. 40 · Useful language + Everyday English · Lesson 4",
+  "lesson": "Unit 3 · SB p. 40 · Useful language + Everyday English · Lessons 2, 4",
   "course": "own",
   "unit": 3,
   "level": "A2",
@@ -2655,6 +2655,72 @@ window.DECKS = [
     "w": "pick up",
     "t": "поднять, подобрать",
     "e": "The man picked up the bird.",
+    "p": "word",
+    "l": "A2"
+   }
+  ]
+ },
+ {
+  "id": "e-body",
+  "name": "Animal body parts",
+  "lesson": "Speakout A2+ · Unit 2A · p. 19 · Lesson 1",
+  "course": "early",
+  "unit": "early",
+  "level": "A2",
+  "cards": [
+   {
+    "w": "feather",
+    "t": "перо",
+    "e": "A bird’s body is covered in feathers.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "fur",
+    "t": "мех, шерсть",
+    "e": "My cat has soft grey fur.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "shell",
+    "t": "панцирь (раковина)",
+    "e": "A tortoise can hide inside its shell.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "skin",
+    "t": "кожа",
+    "e": "A frog has smooth, wet skin.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "tail",
+    "t": "хвост",
+    "e": "The dog was wagging its tail.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "trunk",
+    "t": "хобот",
+    "e": "An elephant picks up food with its trunk.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "web",
+    "t": "перепонка (между пальцами)",
+    "e": "A duck has webs between its toes.",
+    "p": "word",
+    "l": "A2"
+   },
+   {
+    "w": "wing",
+    "t": "крыло",
+    "e": "The baby bird couldn’t open its wings.",
     "p": "word",
     "l": "A2"
    }

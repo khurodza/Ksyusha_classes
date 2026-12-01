@@ -27,7 +27,7 @@
   function highlight(c) {
     const e = esc(c.e), first = c.w.split(' ')[0];
     const re = new RegExp('\\b(' + first.slice(0, Math.max(3, first.length - 2)).replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '[a-z]*' +
-      (c.w.includes(' ') ? '(?:\\s+[a-z’]+){0,2}?\\s+' + c.w.split(' ').slice(-1)[0] : '') + ')\\b', 'i');
+      (c.w.includes(' ') ? '(?:\\s+[a-z’]+){0,2}?\\s+' + c.w.split(' ').slice(-1)[0].replace(/[.*+?^${}()|[\]\\]/g, '\\$&') : '') + ')\\b', 'i');
     return re.test(e) ? e.replace(re, '<b>$1</b>') : e;
   }
 
