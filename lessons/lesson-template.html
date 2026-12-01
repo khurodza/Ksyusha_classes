@@ -27,6 +27,13 @@
     <!-- ★ 2. Lesson heading + short intro -->
     <h1>Lesson XX — Topic Here</h1>
     <p>One or two sentences telling Ksyusha what today's lesson is about.</p>
+    <!-- Homework lives on its OWN page, never inside the lesson: copy
+         homework/hw-template.html to homework/hw-XX.html (XX = lesson number),
+         add it to homework.html and to the lesson card in index.html.
+         data-hw-page makes the teacher's "📚 Move to homework" send tasks there. -->
+    <nav class="part-jump">
+      <a class="btn small secondary" data-hw-page href="../homework/hw-XX.html">🏠 Homework</a>
+    </nav>
   </div>
 
   <!-- ============================================================
@@ -151,6 +158,7 @@
 
   <div class="lesson-footer-nav">
     <a class="btn secondary" href="../index.html">&larr; Back to all lessons</a>
+    <a class="btn" href="../homework/hw-XX.html">🏠 Homework &rarr;</a>
   </div>
 
 </div>

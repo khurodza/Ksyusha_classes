@@ -28,6 +28,10 @@
    section if it has one (Ksyusha's lessons from Lesson 05), or a block
    added at the end.
    A Homework tab is made if the lesson has none; a moved extra is shown.
+   Homework on its own page (Ksyusha's lessons from Lesson 06): a lesson links to it with
+   <a data-hw-page href="../homework/hw-06.html">. Then "📚 Move to homework" sends the
+   task to that page (like "To another lesson" below), and the homework page puts arriving
+   tasks inside its [data-sent-box] (it gets .has-moved once it holds one).
    Sent to another lesson: students/<id>/sent/<page>/<task> = { to, path, at }.
    The task leaves its page and is copied into the <to> page (ids get the
    prefix "<page>__", so its answers are saved there under their own names).
@@ -361,9 +365,10 @@
       box = tabs[tabs.length - 1];
     } else {
       const tasks = [...document.querySelectorAll('[data-task]')], last = tasks[tasks.length - 1];
-      box = last ? last.parentElement : null;
+      box = document.querySelector('[data-sent-box]') || (last ? last.parentElement : null);   // a homework page's drop box first
     }
     if (!box) return false;
+    const hwSec = box.closest('.hw-section'); if (hwSec) hwSec.classList.add('has-moved');
     if (lay === 'steps') {                                // next step number in that tab
       const nums = [...box.querySelectorAll('section.step .step-num')].map(n => +n.textContent.trim()).filter(n => n > 0);
       const num = el.querySelector('.step-num');
@@ -608,6 +613,8 @@
       // 📚 Move to homework / ↩ Back to the lesson on every task (not on tasks that are homework already)
       taskKeys();
       const hwHome = homeworkBox(false);
+      const hwLink = document.querySelector('a[data-hw-page]');   // this lesson's own homework page, if it has one
+      const hwPage = hwLink ? hwLink.getAttribute('href').split('/').pop().replace('.html', '') : null;
       const lessons = (() => { try { return teacher().lessons() || []; } catch (e) { return []; } })();
       document.querySelectorAll('[data-task]').forEach(el => {
         el.classList.add('w-movable');
@@ -616,7 +623,12 @@
         if (!(hwHome && hwHome.root.contains(el)) && !el.classList.contains('sent-away')) {
           const b = document.createElement('button');
           b.type = 'button'; b.className = 'move-btn watch-tools'; b.textContent = '📚 Move to homework';
-          b.addEventListener('click', () => { const t = teacher(); if (t && t.moveTask) t.moveTask(el.dataset.task, !el.dataset.moved); else b.textContent = '⟳ Reload the teacher page first'; });
+          b.addEventListener('click', () => {
+            const t = teacher(); if (!t) { b.textContent = '⟳ Reload the teacher page first'; return; }
+            if (hwPage && !el.dataset.moved && t.sendTask) t.sendTask(el.dataset.task, hwPage);   // the lesson has its own homework page
+            else if (t.moveTask) t.moveTask(el.dataset.task, !el.dataset.moved);
+            else b.textContent = '⟳ Reload the teacher page first';
+          });
           bar.appendChild(b);
         }
         if (SEND_MODE && lessons.length && !el.classList.contains('sent-away')) {   // ➡ to another lesson
@@ -678,8 +690,10 @@
   }
   Storage.prototype.setItem = function (k, v) {
     const old = this === store && IS_ANSWERS(k) ? rawGet.call(this, k) : null;
+    const old2 = this === store && isFc(k) ? rawGet.call(this, k) : null;
     const r = rawSet.call(this, k, v);
     if (this === store && IS_ANSWERS(k)) { KEY = k; noteChange(old, v); set(metaKey(), String(Date.now())); queueUpload(); }
+    else if (this === store && isFc(k) && fcCore(rawGet.call(this, k)) !== fcCore(old2)) { set(fcMeta(k), String(Date.now())); queueFc(k); }
     return r;
   };
   Storage.prototype.removeItem = function (k) {             // "clear my answers" buttons
@@ -688,6 +702,19 @@
     if (this === store && IS_ANSWERS(k)) { KEY = k; noteChange(old, '{}'); set(metaKey(), String(Date.now())); queueUpload(); }
     return r;
   };
+
+  // flashcard progress (flashcards.js saves it as "fc-<deck>") → students/<id>/flashcards/<deck> for the teacher's dashboard
+  const isFc = k => /^fc-[a-z0-9-]+$/i.test(k), fcMeta = k => 'sync-at-' + k, fcTimers = {};
+  function fcCore(json) {               // only what the teacher sees: known / still learning, Learn stages, best Match time
+    let st = {}; try { st = JSON.parse(json || '{}') || {}; } catch (e) {}
+    return JSON.stringify({ known: st.known || {}, stage: st.stage || {}, best: st.best || null });
+  }
+  function queueFc(k) { clearTimeout(fcTimers[k]); fcTimers[k] = setTimeout(() => uploadFc(k), 800); }
+  function uploadFc(k) {
+    if (!fb) return;                    // not connected yet: start() uploads later
+    fb.db.set(fb.db.ref(fb.d, `students/${STUDENT}/flashcards/${k.slice(3)}`),
+      { json: fcCore(get(k)), at: +get(fcMeta(k)) || Date.now(), page: PAGE }).catch(() => {});
+  }
 
   let fb = null, timer = null;
   function queueUpload() { clearTimeout(timer); timer = setTimeout(upload, 500); }
@@ -787,6 +814,16 @@
       else if (first && KEY && remote && !remote.stats) setTimeout(upload, 800); // older record: add the progress count
       first = false;
     });
+
+    // flashcard progress saved on this device that the teacher hasn't got yet (or older there)
+    for (let i = 0; i < store.length; i++) {
+      const k = store.key(i);
+      if (!isFc(k)) continue;
+      db.get(db.ref(d, `students/${STUDENT}/flashcards/${k.slice(3)}`)).then(s => {
+        const r = s.val(), localAt = +get(fcMeta(k)) || 0;
+        if (!r || localAt > (r.at || 0)) { if (!localAt) set(fcMeta(k), String(Date.now())); uploadFc(k); }
+      }).catch(() => {});
+    }
 
     db.onValue(db.ref(d, `students/${STUDENT}/extras/${PAGE}`), snap => extrasChanged(snap.val()));
     // tasks sent between lessons: if this page gains or loses one, reload with the new list
