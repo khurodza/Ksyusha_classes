@@ -22,6 +22,9 @@
    teacher.html (students/<id>/extras/<page>/<id>). The student's open
    page shows them at once. ?extras=all shows every extra (teacher's
    own browser, screen sharing).
+   Hidden homework tasks: on a homework page (hw-XX) the live view puts a 👁 / 🙈 switch on every
+   task (written in, sent from a lesson, flashcards). Stored with the extras as "hide-<task>"
+   (a key there means hidden), so the student sees the task again as soon as the key is removed.
    Moved tasks: the teacher can move any step (section.step with an id)
    into the Homework tab and back (students/<id>/moved/<page>/<step id>).
    Plain pages put moved tasks in #moved-homework: the page's own Homework
@@ -115,7 +118,7 @@
   function stats() {
     let total = 0, answered = 0, right = 0;
     const count = (done, ok) => { total++; if (done) answered++; if (ok) right++; };
-    const live = el => !el.closest('[data-extra]:not(.unlocked), .sent-away');
+    const live = el => !el.closest('[data-extra]:not(.unlocked), .sent-away, .hw-off');
     document.querySelectorAll('input[data-answer]:not(.xw-blank), textarea[data-answer], select[data-answer]').forEach(el => live(el) &&
       count(!!el.value.trim(), matches(el.value, el.dataset.answer, el.dataset.check === 'contains')));
     document.querySelectorAll('.mc-options[data-correct]').forEach(g => { if (!live(g)) return; const c = g.querySelector('input:checked') || g.querySelector('.mc-option.selected input'); count(!!c, c && c.value === g.dataset.correct); });
@@ -169,7 +172,51 @@
       const open = document.querySelector('.lesson-part.active');
       if (open && open.matches('[data-extra]:not(.unlocked)') && typeof window.showPart === 'function') window.showPart(document.querySelector('.lesson-part').id);
     }
+    applyHidden(map);
     if (typeof updateScoreBar === 'function') try { updateScoreBar(); } catch (e) {}
+  }
+  // Hiding homework tasks: on a homework page (hw-XX, or any page with a [data-sent-box]) the teacher can hide
+  // any task from the student: one written into the page, one sent from a lesson, or the flashcards task.
+  // Stored with the extras (students/<id>/extras/<page>/hide-<task> = time), so teacher.html needs no change:
+  // there a key means "hidden" (not "opened"). The live view gets a 👁 / 🙈 switch on every homework task.
+  const IS_HW_PAGE = () => /^hw-/.test(PAGE) || !!document.querySelector('[data-sent-box]');
+  const hideKey = el => 'hide-' + String(el.id === 'hw-flashcards' ? 'flashcards'
+    : el.classList.contains('sent-here') ? el.dataset.sentFrom + '__' + el.dataset.sentTask
+    : el.dataset.task || el.id).replace(/[.#$\[\]\/]/g, '_');
+  function hwTasks() {
+    if (!IS_HW_PAGE()) return [];
+    taskKeys();
+    const SEL = '[data-task], .sent-here, #hw-flashcards';
+    return [...document.querySelectorAll(SEL)].filter(el => !el.parentElement.closest(SEL) && !el.matches('template'));
+  }
+  let lastExtras = {};
+  function applyHidden(map) {
+    lastExtras = map = map || {};
+    const tasks = hwTasks();
+    if (!tasks.length) return;
+    tasks.forEach(el => {
+      const key = hideKey(el), off = !!map[key];
+      el.classList.toggle('hw-off', off);
+      if (!WATCH) return;
+      let bar = el.querySelector(':scope > .hide-toggle');
+      if (!bar) {
+        bar = document.createElement('div');
+        bar.className = 'extra-toggle hide-toggle watch-tools';
+        bar.innerHTML = '<span></span><button type="button"></button>';
+        bar.querySelector('button').addEventListener('click', () => {
+          let t = null; try { t = window.parent && window.parent.__teacher; } catch (e) {}
+          if (t && t.setExtra) t.setExtra(hideKey(el), !el.classList.contains('hw-off'));
+          else bar.querySelector('button').textContent = '⟳ Reload the teacher page first';
+        });
+        el.prepend(bar);
+      }
+      bar.classList.toggle('on', !off);
+      bar.querySelector('span').textContent = off ? '🙈 Hidden from the student' : '👁 The student sees this task';
+      bar.querySelector('button').textContent = off ? 'Show to the student' : 'Hide from the student';
+    });
+    if (!WATCH) document.querySelectorAll('.hw-section').forEach(sec => {   // every task hidden → "No homework here yet"
+      sec.classList.toggle('has-moved', !!sec.querySelector(':scope > :not(.hw-head):not(.hw-off):not(template)'));
+    });
   }
   // tasks the teacher moved to homework: { task: time } → the task goes to the homework (and back).
   // The page layout is detected, so the same code works on every site:
@@ -346,6 +393,7 @@
         if (t && t.setHwCards) t.setHwCards(b.dataset.deck, false);
       }));
       applyMoves(lastMoves);                              // renumber the homework steps
+      applyHidden(lastExtras);                            // the flashcards task can be hidden too
       if (WATCH) hwSelect();
     });
   }
@@ -381,6 +429,8 @@
     '.move-bar{position:absolute;top:-14px;right:16px;z-index:21;display:flex;gap:6px;align-items:center}.move-bar .move-btn{position:static}' +
     '.send-sel{border:2px solid #E08A2E;border-radius:99px;padding:4px 8px;background:#fff;color:#9A5410;font:800 12px/1 system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.12);max-width:190px}' +
     'html:not(.watching) .sent-away{display:none!important}' +
+    'html:not(.watching) .hw-off{display:none!important}' +
+    'html.watching .hw-off{outline:3px dashed #9B7BE6;outline-offset:6px;border-radius:18px}html.watching .hw-off > :not(.watch-tools){opacity:.4}' +
     'html.watching section.sent-away,html.watching .sent-away.exercise,html.watching .sent-away.section{max-height:150px;overflow:hidden;outline:3px dashed #E08A2E;outline-offset:6px;border-radius:18px}' +
     'html.watching .sent-away > .extra-toggle{display:none}html.watching .sent-away > :not(.watch-tools){opacity:.35}html.watching .chips a.sent-away{opacity:.4;text-decoration:line-through}' +
     '.sent-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 12px;padding:8px 12px;border-radius:12px;background:#FDF0E1;border:2px solid #E08A2E;font:700 14px/1.3 system-ui,sans-serif;color:#7A4510}' +
@@ -902,13 +952,15 @@
   }
   function extrasChanged(map) {
     map = map || {};
-    const fresh = Object.keys(map).filter(k => !extras[k]);
+    const fresh = Object.keys(map).filter(k => !extras[k] && !k.startsWith('hide-'));
+    const unhidden = Object.keys(extras).filter(k => k.startsWith('hide-') && !map[k]);   // homework tasks shown again
     extras = map; set(EXTRAS_KEY, JSON.stringify(map));
     whenReady(() => {
       applyExtras(map);
       const el = fresh.length && document.querySelector('[data-extra="' + cssId(fresh[0]) + '"]:not(.part-tab):not(a)');
       const h = el && el.querySelector('h2, h3');
       if (el && typeof toast === 'function') toast('🔓 New task: ' + (h ? h.textContent.trim() : 'open!'));
+      else if (unhidden.length && typeof toast === 'function') toast('📚 New homework task!');
     });
   }
 
