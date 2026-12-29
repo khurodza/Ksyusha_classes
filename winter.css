@@ -1,0 +1,143 @@
+/* ============================================================
+   Winter theme: Lesson 09 "Blackout on Garland Street" + its homework.
+   Load it after style.css and put class="winter" on <body>.
+   winter.js adds the falling snow, the garland and the street.
+   Everything here is scoped to .winter, so other pages don't change.
+   ============================================================ */
+body.winter {
+  --card: #fbf8f2;
+  --ink: #1f2a44;
+  --ink-soft: #5c6680;
+  --terracotta: #b3313f;
+  --terracotta-dark: #8f2532;
+  --mustard: #f3c04b;
+  --pink: #f6dfe1;
+  --shadow: 0 8px 22px rgba(0, 0, 0, 0.28);
+  --lit: 0;                              /* 0–6, set by winter.js */
+  background: #0f1a33;
+  min-height: 100vh;
+}
+/* the sky, and the warm glow that grows with every scene */
+body.winter::before, body.winter::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; }
+body.winter::before { background: linear-gradient(#0b1328, #16264a 55%, #223a63); }
+body.winter::after {
+  background: radial-gradient(120% 70% at 50% 0, rgba(255, 190, 90, .55), transparent 70%);
+  opacity: calc(var(--lit) / 6 * .75); transition: opacity 1.5s;
+}
+.winter .topbar { background: transparent; border-color: rgba(255, 255, 255, .2); }
+.winter .topbar .site-title, .winter .topbar .greeting { color: #fff; }
+.winter .topnav a:not(.btn):not(.active) { color: #fff; }
+.winter .topnav a:not(.btn):not(.active):hover { color: var(--ink); }
+
+/* snow: in front of the page, never in the way of a tap */
+.snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 40; pointer-events: none; }
+
+/* --- hero: the dark street --- */
+.winter .hero { background: #14213f; border-color: #3a4d7a; color: #fff; padding-top: 0; overflow: hidden; }
+.winter .hero p { color: #dde5f5; }
+.winter .hero .street { margin: 0 -28px 20px; }
+.street svg { display: block; width: 100%; height: auto; }
+.street .win { fill: #26365e; transition: fill 1s; }
+.street .on .win { fill: #ffd479; }
+.street .bulb { fill: #3c4b73; transition: fill .6s; }
+.street .on .bulb { fill: var(--b); filter: drop-shadow(0 0 5px var(--b)); }
+.street .on .bulb.alt { animation: twinkle 2.6s infinite alternate; }
+.street .cat { opacity: 0; }
+.street.solved .cat { opacity: 1; }
+@keyframes twinkle { from { opacity: 1; } to { opacity: .55; } }
+
+/* --- garland that stays at the top: one bulb per scene --- */
+.garland {
+  position: sticky; top: 0; z-index: 30; height: 58px; margin: 0 -20px; padding: 0 14px;
+  background: linear-gradient(#0f1a33 70%, rgba(15, 26, 51, 0));
+  display: flex; justify-content: space-between; border-radius: 0 0 18px 18px;
+}
+.garland::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -22px; height: 34px;
+  border: 2px solid #55688f; border-radius: 0 0 50% 50% / 0 0 100% 100%; border-top: 0;
+}
+.garland a {
+  position: relative; width: 44px; height: 50px; display: grid; place-items: end center; text-decoration: none;
+  font: 700 .82rem 'Work Sans', sans-serif; color: #c6d0e6;
+}
+.garland a::before {
+  content: ""; position: absolute; top: 9px; left: 50%; width: 17px; height: 22px; margin-left: -8.5px;
+  border-radius: 45% 45% 55% 55%; background: #3c4b73; border: 2px solid #6b7ca4; transition: background .6s, box-shadow .6s;
+}
+.garland a.on { color: #fff; }
+.garland a.on::before { background: var(--b); border-color: #fff3d0; box-shadow: 0 0 16px 4px var(--b); }
+.garland a:focus-visible { outline: 3px solid var(--mustard); border-radius: 10px; }
+
+/* --- scenes --- */
+.winter .section, .winter .hw-section { scroll-margin-top: 66px; }
+.winter .section { border-color: #c9d2e4; }
+.winter .scene .part-head { background: #22335c; border-bottom: 0; transition: background 1.2s; }
+.winter .scene .part-head h2, .winter .scene .part-head .part-sub { color: #fff; }
+.winter .scene .part-tag { background: #3c4b73; border-color: #6b7ca4; }
+.winter .scene.lit { border-color: var(--mustard); box-shadow: 0 0 26px rgba(255, 200, 100, .45); }
+.winter .scene.lit .part-head { background: #7a2632; }
+.winter .scene.lit .part-tag { background: var(--mustard); border-color: #fff3d0; color: var(--ink); }
+.winter .scene.just-lit { animation: flicker 1s; }
+@keyframes flicker { 0%, 30%, 55% { filter: brightness(1); } 15%, 42%, 70% { filter: brightness(1.12); } 22%, 48% { filter: brightness(.85); } }
+
+.scene-story { font-size: 1.05rem; line-height: 1.65; margin: 0 0 18px; }
+.scene-story p { margin: 0 0 8px; }
+.scene-status { margin: 18px 0 0; padding: 10px 14px; border-radius: 12px; background: #e8edf7; font-weight: 600; }
+.scene.lit .scene-status { display: none; }
+.clue { margin: 18px 0 0; padding: 16px 18px; border-radius: 14px; background: #fff0c9; border: 2px solid var(--mustard); }
+.clue[hidden] { display: none; }
+.clue b:first-child { display: block; font: 700 1.15rem 'Fraunces', serif; color: var(--terracotta-dark); margin-bottom: 4px; }
+.clue p { margin: 0; }
+
+/* people */
+.people { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 14px 0 20px; }
+.people figure { margin: 0; text-align: center; line-height: 1.3; }
+.people .face {
+  display: block; width: 112px; height: 112px; margin: 0 auto 6px; border-radius: 50%; border: 3px solid var(--mustard);
+  object-fit: cover; background: #22335c;
+}
+.people b { display: block; }
+.people span { font-size: .9rem; color: var(--ink-soft); }
+
+/* footprints: six little pictures */
+.tracks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.track { background: #fff; border: 2px solid #c9d2e4; border-radius: 14px; overflow: hidden; }
+.track svg { display: block; width: 100%; height: auto; background: #1b2b52; }
+.track p { margin: 10px 10px 4px; font-weight: 600; line-height: 1.35; }
+.track .choice-group { margin: 6px 10px 12px; }
+
+/* market receipt */
+.receipt {
+  max-width: 300px; margin: 6px auto 22px; padding: 16px 18px; background: #fff; transform: rotate(-1.2deg);
+  box-shadow: 0 4px 14px rgba(31, 42, 68, .25); font: 500 .95rem/1.7 ui-monospace, Menlo, monospace;
+}
+.receipt h4 { margin: 0 0 6px; text-align: center; font: inherit; font-weight: 700; border-bottom: 1px dashed #9aa5bd; }
+.receipt div { display: flex; justify-content: space-between; }
+.receipt .bad { color: var(--terracotta); font-weight: 700; }
+
+.winter .chat-bubble { line-height: 1.7; }
+.winter .choice-group.inline { flex-wrap: wrap; }
+
+/* checked answers: dark text on the pale green / red */
+.winter .choice-btn.is-right, .winter .choice-btn.is-wrong { color: var(--ink); }
+
+/* the last page */
+.winter .photo-credits { color: #c6d0e6; }
+.locked-note { margin: 0; font-weight: 600; }
+.final-body[hidden], .locked-note[hidden] { display: none; }
+#l9-final .street { margin: 0 0 18px; border-radius: 14px; overflow: hidden; background: #14213f; }
+.final-photo { float: right; width: 210px; margin: 4px 0 12px 18px; border-radius: 12px; }
+.final-body .instructions { clear: both; }
+
+@media (max-width: 640px) {
+  .winter .hero .street { margin: 0 -18px 16px; }
+  .garland { margin: 0 -12px; padding: 0 6px; }
+  .people { grid-template-columns: 1fr 1fr; }
+  .tracks { grid-template-columns: 1fr 1fr; gap: 10px; }
+  .track .choice-group { gap: 6px; margin: 6px 8px 10px; }
+  .track .choice-btn { flex: 1 1 100%; }
+  .final-photo { float: none; display: block; width: 100%; max-width: 300px; margin: 0 auto 14px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .street .on .bulb.alt, .winter .scene.just-lit { animation: none; }
+}
